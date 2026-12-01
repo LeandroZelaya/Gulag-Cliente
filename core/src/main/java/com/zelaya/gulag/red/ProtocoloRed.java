@@ -6,7 +6,6 @@ import java.net.DatagramSocket;
 import java.net.SocketAddress;
 import java.nio.charset.StandardCharsets;
 
-/** Define los mensajes UDP y cómo se envían y reciben. */
 public final class ProtocoloRed {
     public static final int PUERTO_PREDETERMINADO = 5000;
     public static final String BUSCAR_PARTIDA = "BUSCAR_PARTIDA";

@@ -18,7 +18,7 @@ import com.zelaya.gulag.utiles.Render;
 public class PantallaMenu extends ScreenAdapter {
     private final Navegable navegacion;
     private final GestorAudio audio;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 ratonPos = new Vector3();
 
     private Imagen fondo;
@@ -36,11 +36,11 @@ public class PantallaMenu extends ScreenAdapter {
     public void show() {
         if (fondo == null) {
             fondo = new Imagen(Recursos.FONDO_MENU);
-            fondo.setSize(Config.ANCHO, Config.ALTO);
-            titulo = Texto.centrado(Recursos.FUENTE_MENU, "GULAG", 90, Color.RED, Config.ANCHO / 2, 625);
-            opcionJugar = Texto.centrado(Recursos.FUENTE_MENU, "Jugar", 42, Color.WHITE, Config.ANCHO / 2, 415);
-            opcionConfig = Texto.centrado(Recursos.FUENTE_MENU, "Configuración", 42, Color.WHITE, Config.ANCHO / 2, 325);
-            opcionSalir = Texto.centrado(Recursos.FUENTE_MENU, "Salir", 42, Color.WHITE, Config.ANCHO / 2, 235);
+            fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
+            titulo = Texto.centrado(Recursos.FUENTE_MENU, "GULAG", 90, Color.RED, Config.ANCHO_PANTALLA / 2, 625);
+            opcionJugar = Texto.centrado(Recursos.FUENTE_MENU, "Jugar", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 415);
+            opcionConfig = Texto.centrado(Recursos.FUENTE_MENU, "Configuración", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 325);
+            opcionSalir = Texto.centrado(Recursos.FUENTE_MENU, "Salir", 42, Color.WHITE, Config.ANCHO_PANTALLA / 2, 235);
         }
         audio.reproducirMenu();
     }

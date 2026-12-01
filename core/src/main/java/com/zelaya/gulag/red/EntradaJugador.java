@@ -1,6 +1,5 @@
 package com.zelaya.gulag.red;
 
-/** Guarda las acciones del jugador y hacia dónde apunta. */
 public final class EntradaJugador {
     public static final int IZQUIERDA = 1;
     public static final int DERECHA = 2;

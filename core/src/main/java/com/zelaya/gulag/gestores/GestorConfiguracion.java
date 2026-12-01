@@ -7,7 +7,6 @@ import com.badlogic.gdx.math.MathUtils;
 import com.zelaya.gulag.utiles.Config;
 
 public class GestorConfiguracion {
-    private static final int[][] RESOLUCIONES = {{800, 600}, {1280, 720}, {1366, 768}, {1920, 1080}};
 
     private final Preferences preferencias;
     private int volumenGeneral;
@@ -28,8 +27,8 @@ public class GestorConfiguracion {
         if (pantallaCompleta) {
             aplicado = Gdx.graphics.setFullscreenMode(monitor);
         } else {
-            int ancho = preferencias.getInteger("ancho", Config.ANCHO);
-            int alto = preferencias.getInteger("alto", Config.ALTO);
+            int ancho = preferencias.getInteger("ancho", Config.ANCHO_PANTALLA);
+            int alto = preferencias.getInteger("alto", Config.ALTO_PANTALLA);
             if (!entraEnMonitor(ancho, alto, monitor)) {
                 ancho = 800;
                 alto = 600;
@@ -51,24 +50,24 @@ public class GestorConfiguracion {
         if (Gdx.graphics.isFullscreen()) return false;
 
         DisplayMode monitor = Gdx.graphics.getDisplayMode();
-        int indice = paso > 0 ? RESOLUCIONES.length - 1 : 0;
+        int indice = paso > 0 ? Config.RESOLUCIONES_VENTANA.length - 1 : 0;
         int anchoActual = Gdx.graphics.getWidth();
         int altoActual = Gdx.graphics.getHeight();
-        for (int i = 0; i < RESOLUCIONES.length; i++) {
-            if (RESOLUCIONES[i][0] == anchoActual && RESOLUCIONES[i][1] == altoActual) {
+        for (int i = 0; i < Config.RESOLUCIONES_VENTANA.length; i++) {
+            if (Config.RESOLUCIONES_VENTANA[i][0] == anchoActual && Config.RESOLUCIONES_VENTANA[i][1] == altoActual) {
                 indice = i;
                 break;
             }
         }
 
         // Se saltean los tamaños de ventana que no entran en el monitor.
-        for (int i = 0; i < RESOLUCIONES.length; i++) {
+        for (int i = 0; i < Config.RESOLUCIONES_VENTANA.length; i++) {
             indice += paso;
-            if (indice < 0) indice = RESOLUCIONES.length - 1;
-            if (indice == RESOLUCIONES.length) indice = 0;
+            if (indice < 0) indice = Config.RESOLUCIONES_VENTANA.length - 1;
+            if (indice == Config.RESOLUCIONES_VENTANA.length) indice = 0;
 
-            int ancho = RESOLUCIONES[indice][0];
-            int alto = RESOLUCIONES[indice][1];
+            int ancho = Config.RESOLUCIONES_VENTANA[indice][0];
+            int alto = Config.RESOLUCIONES_VENTANA[indice][1];
             if (entraEnMonitor(ancho, alto, monitor)) {
                 if (!Gdx.graphics.setWindowedMode(ancho, alto)) return false;
 

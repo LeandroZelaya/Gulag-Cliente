@@ -7,8 +7,6 @@ import com.zelaya.gulag.utiles.Config;
 
 /** Abre la aplicación en una ventana. */
 public class Lwjgl3Launcher {
-    private static final int FPS_PRIMER_PLANO = 60;
-
     public static void main(String[] args) {
         if (StartupHelper.startNewJvmIfRequired()) return;
         crearAplicacion();
@@ -23,9 +21,9 @@ public class Lwjgl3Launcher {
         configuracion.setTitle("Gulag");
 
         configuracion.useVsync(true);
-        configuracion.setForegroundFPS(FPS_PRIMER_PLANO);
+        configuracion.setForegroundFPS(Config.FPS_PRIMER_PLANO);
 
-        configuracion.setWindowedMode(Config.ANCHO, Config.ALTO);
+        configuracion.setWindowedMode(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         configuracion.setResizable(false);
         configuracion.setWindowIcon("libgdx.png");
 

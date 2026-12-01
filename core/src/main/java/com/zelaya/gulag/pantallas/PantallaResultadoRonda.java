@@ -24,7 +24,7 @@ public class PantallaResultadoRonda extends ScreenAdapter {
     private final int ronda;
     private final int victoriasJugador1;
     private final int victoriasJugador2;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private Imagen fondo;
     private BitmapFont fuenteMarcador;
     private Texto[] textos;
@@ -42,9 +42,9 @@ public class PantallaResultadoRonda extends ScreenAdapter {
 
     @Override
     public void show() {
-        int centro = Config.ANCHO / 2;
+        int centro = Config.ANCHO_PANTALLA / 2;
         fondo = new Imagen(Recursos.FONDO_MENU);
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fondo.setTransparencia(0.15f);
 
         fuenteMarcador = new BitmapFont();
@@ -75,7 +75,7 @@ public class PantallaResultadoRonda extends ScreenAdapter {
             listo = true;
             cliente.actualizarEntrada(ronda, EntradaJugador.CONTINUAR, 0f, 0f, false, false);
             continuar.setTexto("Esperando al otro jugador...");
-            continuar.setX((int) ((Config.ANCHO - continuar.getAncho()) / 2f));
+            continuar.setX((int) ((Config.ANCHO_PANTALLA - continuar.getAncho()) / 2f));
         }
 
         Render.limpiarPantalla(0.055f, 0.06f, 0.065f);

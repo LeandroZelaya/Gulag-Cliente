@@ -22,7 +22,6 @@ import com.zelaya.gulag.utiles.Render;
 import java.net.SocketException;
 import java.util.ArrayDeque;
 
-/** Abre las pantallas y administra los recursos que usan. */
 public class Main extends Game implements Navegable {
     private final ArrayDeque<Screen> pantallasAnteriores = new ArrayDeque<>();
     private GestorConfiguracion configuracion;

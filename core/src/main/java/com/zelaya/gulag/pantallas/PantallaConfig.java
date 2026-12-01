@@ -26,7 +26,7 @@ public class PantallaConfig extends ScreenAdapter {
     private final GestorAudio audio;
     private final GestorConfiguracion configuracion;
     private final OrthographicCamera camara = new OrthographicCamera();
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, camara);
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, camara);
     private final Vector3 raton = new Vector3();
     private final Rectangle barraVolumen = new Rectangle(130, 283, 350, 24);
 
@@ -47,14 +47,14 @@ public class PantallaConfig extends ScreenAdapter {
     @Override
     public void show() {
         fondo = new Imagen(Recursos.FONDO_MENU);
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fondo.setTransparencia(0.12f);
         formas = new ShapeRenderer();
         fuente = new BitmapFont();
         fuente.getData().setScale(1.5f);
         fuente.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
 
-        titulo = Texto.centrado(Recursos.FUENTE_MENU, "CONFIGURACIÓN", 52, Color.RED, Config.ANCHO / 2, 625);
+        titulo = Texto.centrado(Recursos.FUENTE_MENU, "CONFIGURACIÓN", 52, Color.RED, Config.ANCHO_PANTALLA / 2, 625);
         etiquetaResolucion = texto("Resolución", 130, 473);
         anterior = texto("<", 410, 473);
         resolucion = texto("", 455, 473);

@@ -10,6 +10,7 @@
 
 ### Cambiado
 
+- Se centralizan en `Config.java` los valores de pantalla, HUD, cámara, animaciones y partida.
 - El cliente envía los controles al servidor y usa su respuesta para dibujar el movimiento, el combate y los resultados.
 - La pausa deja la partida abierta en el servidor y detiene el envío de controles activos.
 

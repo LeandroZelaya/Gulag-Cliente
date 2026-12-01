@@ -10,9 +10,6 @@ import com.zelaya.gulag.utiles.Render;
 
 /** Dibuja al personaje con los datos del servidor. */
 public class Jugador {
-    private static final int CANTIDAD_FOTOGRAMAS_PIERNAS = 13;
-    private static final int CANTIDAD_FOTOGRAMAS_TORSO = 8;
-    private static final float DURACION_FOTOGRAMA_PIERNAS = 0.07f;
 
     private final Texture texturaPiernas;
     private final Texture texturaTorso;
@@ -32,8 +29,10 @@ public class Jugador {
         texturaTorso = new Texture(Gdx.files.internal(rutaTorso));
         texturaAtaque = new Texture(Gdx.files.internal(rutaAtaque));
 
-        animacionPiernas = cargarAnimacion(texturaPiernas, CANTIDAD_FOTOGRAMAS_PIERNAS, DURACION_FOTOGRAMA_PIERNAS, Animation.PlayMode.LOOP);
-        fotogramaTorso = TextureRegion.split(texturaTorso, texturaTorso.getWidth() / CANTIDAD_FOTOGRAMAS_TORSO, texturaTorso.getHeight())[0][0];
+        animacionPiernas = cargarAnimacion(texturaPiernas, Config.CANTIDAD_FOTOGRAMAS_PIERNAS,
+            Config.DURACION_FOTOGRAMA_PIERNAS, Animation.PlayMode.LOOP);
+        fotogramaTorso = TextureRegion.split(texturaTorso,
+            texturaTorso.getWidth() / Config.CANTIDAD_FOTOGRAMAS_TORSO, texturaTorso.getHeight())[0][0];
         animacionAtaque = cargarAnimacion(texturaAtaque, Config.CANTIDAD_FOTOGRAMAS_ATAQUE,
             Config.DURACION_FOTOGRAMA_ATAQUE, Animation.PlayMode.NORMAL);
     }

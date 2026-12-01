@@ -23,7 +23,7 @@ public class PantallaFinPartida extends ScreenAdapter {
     private final int ronda;
     private final int victoriasJugador1;
     private final int victoriasJugador2;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 posicionRaton = new Vector3();
     private Texto opcionRevancha;
     private Texto opcionMenu;
@@ -43,9 +43,9 @@ public class PantallaFinPartida extends ScreenAdapter {
 
     @Override
     public void show() {
-        int centro = Config.ANCHO / 2;
+        int centro = Config.ANCHO_PANTALLA / 2;
         fondo = new Imagen(Recursos.FONDO_MENU);
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fondo.setTransparencia(0.15f);
 
         fuenteMarcador = new BitmapFont();

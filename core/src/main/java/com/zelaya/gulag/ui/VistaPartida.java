@@ -13,10 +13,9 @@ import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
-/** Dibuja el mapa, los personajes y el marcador con el estado recibido. */
 public class VistaPartida {
     private final OrthographicCamera camara = new OrthographicCamera();
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, camara);
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, camara);
     private final Mapa mapa = new Mapa(Recursos.MAPA);
     private final Jugador jugador1 = new Jugador(Recursos.PIERNAS, Recursos.TORSO, Recursos.ATAQUE_PUNO);
     private final Jugador jugador2 = new Jugador(Recursos.PIERNAS_2, Recursos.TORSO_2, Recursos.ATAQUE_PUNO_2);
@@ -28,8 +27,8 @@ public class VistaPartida {
         for (int tipo = EstadoPartida.BOTIQUIN; tipo <= EstadoPartida.ESCUDO; tipo++) {
             iconosBonificaciones[tipo] = crearIconoBonificacion(tipo);
         }
-        camara.zoom = 0.62f;
-        camara.position.set(320f, 212f, 0f);
+        camara.zoom = Config.ZOOM_CAMARA;
+        camara.position.set(Config.POSICION_CAMARA_X, Config.POSICION_CAMARA_Y, Config.POSICION_CAMARA_Z);
     }
 
     public void dibujar(EstadoPartida estado) {
@@ -51,7 +50,7 @@ public class VistaPartida {
     }
 
     private Texture crearIconoBonificacion(int tipo) {
-        int lado = EstadoPartida.LADO_BONIFICACION;
+        int lado = Config.LADO_BONIFICACION;
         Pixmap imagen = new Pixmap(lado, lado, Pixmap.Format.RGBA8888);
         imagen.setColor(Color.valueOf("171A1C"));
         imagen.fill();

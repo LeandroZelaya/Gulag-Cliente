@@ -23,7 +23,7 @@ public class PantallaPausa extends ScreenAdapter {
     private final GestorAudio audio;
     private final Cliente cliente;
     private final VistaPartida vista;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 ratonPos = new Vector3();
 
     private Texture capaOscura;
@@ -48,12 +48,12 @@ public class PantallaPausa extends ScreenAdapter {
             pixel.fill();
             capaOscura = new Texture(pixel);
             pixel.dispose();
-            tituloPausa = Texto.centrado(Recursos.FUENTE_MENU, "PAUSA", 80, Color.RED, Config.ANCHO / 2, 520);
+            tituloPausa = Texto.centrado(Recursos.FUENTE_MENU, "PAUSA", 80, Color.RED, Config.ANCHO_PANTALLA / 2, 520);
             aviso = Texto.centrado(Recursos.FUENTE_MENU, "La partida online sigue en curso", 26,
-                Color.WHITE, Config.ANCHO / 2, 445);
-            opcionReanudar = Texto.centrado(Recursos.FUENTE_MENU, "Reanudar", 45, Color.WHITE, Config.ANCHO / 2, 350);
-            opcionConfig = Texto.centrado(Recursos.FUENTE_MENU, "Configuración", 45, Color.WHITE, Config.ANCHO / 2, 265);
-            opcionMenu = Texto.centrado(Recursos.FUENTE_MENU, "Salir al menú", 45, Color.WHITE, Config.ANCHO / 2, 180);
+                Color.WHITE, Config.ANCHO_PANTALLA / 2, 445);
+            opcionReanudar = Texto.centrado(Recursos.FUENTE_MENU, "Reanudar", 45, Color.WHITE, Config.ANCHO_PANTALLA / 2, 350);
+            opcionConfig = Texto.centrado(Recursos.FUENTE_MENU, "Configuración", 45, Color.WHITE, Config.ANCHO_PANTALLA / 2, 265);
+            opcionMenu = Texto.centrado(Recursos.FUENTE_MENU, "Salir al menú", 45, Color.WHITE, Config.ANCHO_PANTALLA / 2, 180);
         }
     }
 
@@ -80,7 +80,7 @@ public class PantallaPausa extends ScreenAdapter {
         viewport.apply();
         Render.batch.setProjectionMatrix(viewport.getCamera().combined);
         Render.batch.begin();
-        Render.batch.draw(capaOscura, 0, 0, Config.ANCHO, Config.ALTO);
+        Render.batch.draw(capaOscura, 0, 0, Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         tituloPausa.dibujar();
         aviso.dibujar();
         opcionReanudar.dibujar();

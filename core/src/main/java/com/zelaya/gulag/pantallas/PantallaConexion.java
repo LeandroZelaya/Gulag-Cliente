@@ -17,13 +17,12 @@ import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
-/** Muestra la búsqueda y la espera del segundo jugador. */
 public class PantallaConexion extends ScreenAdapter {
     private final Navegable navegacion;
     private final GestorAudio audio;
     private final Cliente cliente;
     private final String error;
-    private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
+    private final FitViewport viewport = new FitViewport(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
 
     private Imagen fondo;
@@ -45,11 +44,11 @@ public class PantallaConexion extends ScreenAdapter {
     @Override
     public void show() {
         fondo = new Imagen(Recursos.FONDO_MENU);
-        fondo.setSize(Config.ANCHO, Config.ALTO);
+        fondo.setSize(Config.ANCHO_PANTALLA, Config.ALTO_PANTALLA);
         fondo.setTransparencia(0.18f);
         fuente = new BitmapFont();
         fuente.getData().setScale(2f);
-        int centro = Config.ANCHO / 2;
+        int centro = Config.ANCHO_PANTALLA / 2;
         titulo = Texto.centrado(Recursos.FUENTE_MENU, "UNIRSE A PARTIDA", 54, Color.RED, centro, 568);
         partidaEncontrada = Texto.centrado(fuente, "Partida encontrada.", centro, 440);
         estado = new Texto(fuente);
@@ -120,7 +119,7 @@ public class PantallaConexion extends ScreenAdapter {
 
     private void centrar(Texto texto, String contenido, int y) {
         texto.setTexto(contenido);
-        texto.setPosition((int) ((Config.ANCHO - texto.getAncho()) / 2f), y);
+        texto.setPosition((int) ((Config.ANCHO_PANTALLA - texto.getAncho()) / 2f), y);
     }
 
     private boolean seleccionada(Texto texto) {

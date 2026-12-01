@@ -9,7 +9,6 @@ import java.net.SocketAddress;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 
-/** Busca el servidor e intercambia mensajes UDP en su propio hilo. */
 public class Cliente {
     private final int puerto;
     private final DatagramSocket socket;
