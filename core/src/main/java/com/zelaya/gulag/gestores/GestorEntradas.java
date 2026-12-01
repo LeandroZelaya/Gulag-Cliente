@@ -91,5 +91,4 @@ public class GestorEntradas extends InputAdapter {
         }
         return true;
     }
-
 }

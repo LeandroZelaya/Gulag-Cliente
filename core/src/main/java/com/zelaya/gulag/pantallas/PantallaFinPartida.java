@@ -8,15 +8,17 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Imagen;
 import com.zelaya.gulag.elementos.Texto;
+import com.zelaya.gulag.gestores.GestorAudio;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
 public class PantallaFinPartida extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final GestorAudio audio;
     private final int ganador;
     private final int ronda;
     private final int victoriasJugador1;
@@ -29,8 +31,10 @@ public class PantallaFinPartida extends ScreenAdapter {
     private BitmapFont fuenteMarcador;
     private Texto[] textos;
 
-    public PantallaFinPartida(Main main, int ganador, int ronda, int victoriasJugador1, int victoriasJugador2) {
-        this.main = main;
+    public PantallaFinPartida(Navegable navegacion, GestorAudio audio, int ganador, int ronda,
+                             int victoriasJugador1, int victoriasJugador2) {
+        this.navegacion = navegacion;
+        this.audio = audio;
         this.ganador = ganador;
         this.ronda = ronda;
         this.victoriasJugador1 = victoriasJugador1;
@@ -40,17 +44,17 @@ public class PantallaFinPartida extends ScreenAdapter {
     @Override
     public void show() {
         int centro = Config.ANCHO / 2;
-        fondo = new Imagen(Recursos.FONDOMENU);
+        fondo = new Imagen(Recursos.FONDO_MENU);
         fondo.setSize(Config.ANCHO, Config.ALTO);
         fondo.setTransparencia(0.15f);
 
         fuenteMarcador = new BitmapFont();
         fuenteMarcador.getData().setScale(3f);
-        opcionRevancha = Texto.centrado(Recursos.FUENTEMENU, "Revancha", 36, Color.WHITE, centro, 210);
-        opcionMenu = Texto.centrado(Recursos.FUENTEMENU, "Volver al menú", 36, Color.WHITE, centro, 143);
+        opcionRevancha = Texto.centrado(Recursos.FUENTE_MENU, "Revancha", 36, Color.WHITE, centro, 210);
+        opcionMenu = Texto.centrado(Recursos.FUENTE_MENU, "Volver al menú", 36, Color.WHITE, centro, 143);
         textos = new Texto[] {
-            Texto.centrado(Recursos.FUENTEMENU, "FINAL / " + ronda + " RONDAS", 25, Color.LIGHT_GRAY, centro, 545),
-            Texto.centrado(Recursos.FUENTEMENU, "GANÓ JUGADOR " + ganador, 64, Color.valueOf("C57465"), centro, 460),
+            Texto.centrado(Recursos.FUENTE_MENU, "FINAL / " + ronda + " RONDAS", 25, Color.LIGHT_GRAY, centro, 545),
+            Texto.centrado(Recursos.FUENTE_MENU, "GANÓ JUGADOR " + ganador, 64, Color.valueOf("C57465"), centro, 460),
             Texto.centrado(fuenteMarcador, victoriasJugador1 + " : " + victoriasJugador2, centro, 330),
             opcionRevancha,
             opcionMenu
@@ -62,14 +66,14 @@ public class PantallaFinPartida extends ScreenAdapter {
         viewport.unproject(posicionRaton.set(Gdx.input.getX(), Gdx.input.getY(), 0f));
         boolean clic = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         if (seleccionada(opcionMenu) && clic) {
-            main.getAudio().reproducirClic();
-            main.volverAlMenu();
+            audio.reproducirClic();
+            navegacion.volverAlMenu();
             return;
         }
         if (seleccionada(opcionRevancha) && clic) {
-            main.getAudio().reproducirClic();
-            main.volverAlMenu();
-            main.abrirTemporal(new PantallaConexion(main));
+            audio.reproducirClic();
+            navegacion.volverAlMenu();
+            navegacion.abrirConexion();
             return;
         }
 

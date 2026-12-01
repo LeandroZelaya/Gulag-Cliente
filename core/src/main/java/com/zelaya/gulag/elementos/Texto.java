@@ -84,24 +84,8 @@ public class Texto {
         this.x = x;
     }
 
-    public void setY(int y) {
-        this.y = y;
-    }
-
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
-
     public float getAncho() {
         return medidas.width;
-    }
-
-    public float getAlto() {
-        return fuente.getCapHeight();
     }
 
     public boolean contiene(float mouseX, float mouseY) {

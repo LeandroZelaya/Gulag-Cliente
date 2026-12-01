@@ -1,18 +1,26 @@
 # Changelog
 
-## Próxima versión
+## [1.0.0]
 
-- **Jugar** busca por broadcast UDP o localhost y abre la sala para dos jugadores. Se retiró el modo local del menú.
-- El cliente reenvía las entradas y dibuja posiciones, orientación y animaciones recibidas del servidor. Se mantienen los recursos gráficos y el audio.
-- Vida, resistencia, bonificaciones, ronda, marcador y ganador se muestran a partir del estado del servidor. **Enter** confirma que el jugador está listo para la siguiente ronda.
-- La pausa limpia las entradas del cliente mientras el servidor sigue jugando. Abandonar o perder la conexión permite volver al menú y unirse a otra partida.
+### Agregado
 
-- Menú manual de configuración con barra de volumen dibujada con `ShapeRenderer`.
-- Pantalla de configuración accesible desde el menú y la pausa, con regreso a la misma partida.
-- Resoluciones compatibles con el monitor y modos ventana y pantalla completa con viewport virtual de 1280 × 720.
-- Deslizador de volumen general de 0% a 100% para la música y los efectos.
-- Guía de controles fijos para el movimiento, el apuntado, el ataque y la pausa.
-- Persistencia de la resolución, el modo de pantalla y el volumen con `Preferences` de LibGDX.
+- Búsqueda de partida por UDP, sala para dos jugadores y opción de revancha.
+- Marcador, tiempo, vida y resistencia de ambos jugadores, botiquines y escudos, y confirmación con Enter entre rondas.
+- Configuración desde el menú y la pausa, con resolución, pantalla completa y volumen guardados.
+
+### Cambiado
+
+- El cliente envía los controles al servidor y usa su respuesta para dibujar el movimiento, el combate y los resultados.
+- La pausa deja la partida abierta en el servidor y detiene el envío de controles activos.
+
+### Corregido
+
+- Se descartan estados atrasados y se puede volver al menú y buscar otra partida si se pierde la conexión.
+- Se ofrecen tamaños de ventana que entran en el monitor y se conserva la pantalla anterior al salir de Configuración.
+
+### Eliminado
+
+- Modo local y lógica de colisiones del cliente. El servidor calcula los choques.
 
 ## [0.1.0] - 16/7/2026
 

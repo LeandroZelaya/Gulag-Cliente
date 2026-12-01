@@ -26,18 +26,6 @@ public class Imagen {
         sprite.setSize(ancho, alto);
     }
 
-    public void setPosition(float x, float y) {
-        sprite.setPosition(x, y);
-    }
-
-    public float getAncho() {
-        return sprite.getWidth();
-    }
-
-    public float getAlto() {
-        return sprite.getHeight();
-    }
-
     public void dispose() {
         textura.dispose();
     }

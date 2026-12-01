@@ -3,15 +3,14 @@ package com.zelaya.gulag.red;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.PortUnreachableException;
 import java.net.SocketAddress;
 import java.net.SocketException;
 import java.net.SocketTimeoutException;
 
+/** Busca el servidor e intercambia mensajes UDP en su propio hilo. */
 public class Cliente {
-    private final String direccion;
     private final int puerto;
     private final DatagramSocket socket;
     private final Thread hilo;
@@ -22,15 +21,11 @@ public class Cliente {
     private volatile boolean partidaEncontrada;
     private volatile boolean huboDosJugadores;
     private volatile String estadoFinal;
+    // El hilo de pantalla deja los controles y el hilo de red deja el estado recibido.
     private volatile EntradaJugador entrada = EntradaJugador.NEUTRA;
     private volatile EstadoPartida estadoPartida;
 
     public Cliente(int puerto) throws SocketException {
-        this(null, puerto);
-    }
-
-    public Cliente(String direccion, int puerto) throws SocketException {
-        this.direccion = direccion;
         this.puerto = puerto;
         socket = new DatagramSocket();
         hilo = new Thread(new Runnable() {
@@ -54,14 +49,13 @@ public class Cliente {
         long secuenciaEntrada = 0;
         try {
             socket.setSoTimeout(ProtocoloRed.ESPERA_RECEPCION_MS);
-            SocketAddress servidor = direccion == null ? buscarServidor(paquete)
-                : new InetSocketAddress(convertirIp(), puerto);
+            SocketAddress servidor = buscarServidor(paquete);
             if (servidor == null) {
                 if (!socket.isClosed()) estadoFinal = "No se encontraron partidas.";
                 return;
             }
-            partidaEncontrada = direccion == null;
-            // En UDP esto fija el origen que acepta el socket después de la búsqueda.
+            partidaEncontrada = true;
+            // Después de la búsqueda se aceptan mensajes solo del servidor elegido.
             socket.connect(servidor);
             long limiteConexion = System.currentTimeMillis() + ProtocoloRed.TIEMPO_LIMITE_MS;
 
@@ -95,11 +89,9 @@ public class Cliente {
                     }
                     if (procesar(mensaje)) ultimaRespuesta = System.currentTimeMillis();
                 } catch (SocketTimeoutException | PortUnreachableException sinRespuesta) {
-                    // El siguiente intento o la revisión de actividad se hacen en el mismo hilo.
+                    // Al vencer la espera, el hilo puede seguir revisando la conexión.
                 }
             }
-        } catch (IllegalArgumentException fallo) {
-            estadoFinal = "Error: ingresá una dirección IPv4 válida.";
         } catch (IOException fallo) {
             if (!socket.isClosed()) estadoFinal = "Conexión perdida.";
         } finally {
@@ -108,6 +100,7 @@ public class Cliente {
     }
 
     private SocketAddress buscarServidor(DatagramPacket paquete) throws IOException {
+        // Se pregunta en toda la red local para encontrar el servidor sin saber su IP.
         socket.setBroadcast(true);
         InetSocketAddress broadcast = new InetSocketAddress("255.255.255.255", puerto);
         InetSocketAddress local = new InetSocketAddress("127.0.0.1", puerto);
@@ -119,7 +112,7 @@ public class Cliente {
                 try {
                     ProtocoloRed.enviar(socket, broadcast, ProtocoloRed.BUSCAR_PARTIDA);
                 } catch (IOException fallo) {
-                    // El broadcast puede no estar disponible. Se conserva la prueba local.
+                    // Si falla la búsqueda en red, todavía se prueba en esta computadora.
                 }
                 ProtocoloRed.enviar(socket, local, ProtocoloRed.BUSCAR_PARTIDA);
                 proximoIntento = ahora + ProtocoloRed.INTERVALO_MS;
@@ -130,7 +123,7 @@ public class Cliente {
                     return paquete.getSocketAddress();
                 }
             } catch (SocketTimeoutException | PortUnreachableException sinRespuesta) {
-                // Reintentar la búsqueda hasta alcanzar el límite.
+                // Si no hay respuesta, se vuelve a intentar hasta que venza el plazo.
             }
         }
         return null;
@@ -192,6 +185,7 @@ public class Cliente {
     private boolean recibirEstado(String mensaje) {
         EstadoPartida recibido = EstadoPartida.leer(mensaje);
         if (!inicioRecibido || recibido == null || recibido.revision != revisionSala) return false;
+        // El número de secuencia permite descartar estados atrasados.
         if (estadoPartida == null || recibido.secuencia > estadoPartida.secuencia) estadoPartida = recibido;
         return true;
     }
@@ -201,6 +195,7 @@ public class Cliente {
     }
 
     public void actualizarEntrada(int ronda, int acciones, float objetivoX, float objetivoY, boolean recoger, boolean atacar) {
+        // Se cuentan las acciones entre envíos y se empieza de cero en cada ronda.
         int recogidas = entrada.ronda == ronda ? entrada.recogidas : 0;
         if (recoger) recogidas++;
         int ataques = entrada.ronda == ronda ? entrada.ataques : 0;
@@ -211,18 +206,6 @@ public class Cliente {
     public void neutralizarEntrada() {
         EntradaJugador anterior = entrada;
         actualizarEntrada(anterior.ronda, 0, anterior.objetivoX, anterior.objetivoY, false, false);
-    }
-
-    private InetAddress convertirIp() throws IOException {
-        String[] partes = direccion.split("[.]", -1);
-        if (partes.length != 4) throw new IllegalArgumentException();
-        byte[] ip = new byte[4];
-        for (int i = 0; i < partes.length; i++) {
-            int valor = Integer.parseInt(partes[i]);
-            if (valor < 0 || valor > 255) throw new IllegalArgumentException();
-            ip[i] = (byte) valor;
-        }
-        return InetAddress.getByAddress(ip);
     }
 
     private synchronized void enviar(String mensaje) throws IOException {
@@ -253,7 +236,7 @@ public class Cliente {
         String finalizacion = estadoFinal;
         if (finalizacion != null) return finalizacion;
         if (identificador == 0) {
-            return direccion == null && !partidaEncontrada ? "Buscando partida..." : "Conectando...";
+            return !partidaEncontrada ? "Buscando partida..." : "Conectando...";
         }
         if (puedeComenzarPartida()) return "La partida está lista.";
         if (huboDosJugadores && cantidadJugadores == 1) return "El otro jugador se desconectó. Esperando...";
@@ -266,7 +249,7 @@ public class Cliente {
         try {
             if (socket.isConnected()) enviar(ProtocoloRed.DESCONEXION);
         } catch (IOException error) {
-            // Si se pierde el aviso, el servidor libera el lugar por falta de respuesta.
+            // Si el aviso se pierde, el servidor libera el lugar al vencer la espera.
         } finally {
             socket.close();
         }

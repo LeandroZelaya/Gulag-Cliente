@@ -8,22 +8,24 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Imagen;
 import com.zelaya.gulag.elementos.Texto;
+import com.zelaya.gulag.gestores.GestorAudio;
 import com.zelaya.gulag.red.Cliente;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
-import java.net.SocketException;
-
+/** Muestra la búsqueda y la espera del segundo jugador. */
 public class PantallaConexion extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final GestorAudio audio;
+    private final Cliente cliente;
+    private final String error;
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
     private final Vector3 raton = new Vector3();
 
-    private String error;
     private Imagen fondo;
     private BitmapFont fuente;
     private Texto titulo;
@@ -33,39 +35,30 @@ public class PantallaConexion extends ScreenAdapter {
     private Texto opcionReintentar;
     private Texto opcionCancelar;
 
-    public PantallaConexion(Main main) {
-        this.main = main;
+    public PantallaConexion(Navegable navegacion, GestorAudio audio, Cliente cliente, String error) {
+        this.navegacion = navegacion;
+        this.audio = audio;
+        this.cliente = cliente;
+        this.error = error;
     }
 
     @Override
     public void show() {
-        fondo = new Imagen(Recursos.FONDOMENU);
+        fondo = new Imagen(Recursos.FONDO_MENU);
         fondo.setSize(Config.ANCHO, Config.ALTO);
         fondo.setTransparencia(0.18f);
         fuente = new BitmapFont();
         fuente.getData().setScale(2f);
         int centro = Config.ANCHO / 2;
-        titulo = Texto.centrado(Recursos.FUENTEMENU, "UNIRSE A PARTIDA", 54, Color.RED, centro, 568);
+        titulo = Texto.centrado(Recursos.FUENTE_MENU, "UNIRSE A PARTIDA", 54, Color.RED, centro, 568);
         partidaEncontrada = Texto.centrado(fuente, "Partida encontrada.", centro, 440);
         estado = new Texto(fuente);
         jugadores = new Texto(fuente);
         opcionReintentar = Texto.centrado(fuente, "Reintentar (Enter)", centro, 190);
         opcionCancelar = Texto.centrado(fuente, "Cancelar (Esc)", centro, 115);
-
-        conectar();
-    }
-
-    private void conectar() {
-        error = null;
-        try {
-            main.conectarCliente();
-        } catch (SocketException fallo) {
-            error = "Error: no se pudo abrir la conexión UDP.";
-        }
     }
 
     private boolean puedeReintentar() {
-        Cliente cliente = main.getCliente();
         return cliente == null || cliente.isCerrado();
     }
 
@@ -74,22 +67,21 @@ public class PantallaConexion extends ScreenAdapter {
         viewport.unproject(raton.set(Gdx.input.getX(), Gdx.input.getY(), 0f));
         boolean clic = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE) || (seleccionada(opcionCancelar) && clic)) {
-            main.getAudio().reproducirClic();
-            main.cerrarCliente();
-            main.volver();
+            audio.reproducirClic();
+            navegacion.volver();
             return;
         }
         if (puedeReintentar() && (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)
             || (seleccionada(opcionReintentar) && clic))) {
-            main.getAudio().reproducirClic();
-            conectar();
-        }
-        Cliente cliente = main.getCliente();
-        if (cliente != null && cliente.puedeComenzarPartida()) {
-            main.cambiarPantalla(new PantallaJuego(main));
+            audio.reproducirClic();
+            navegacion.abrirConexion();
             return;
         }
-        actualizarTextos(cliente);
+        if (cliente != null && cliente.puedeComenzarPartida()) {
+            navegacion.mostrarJuego();
+            return;
+        }
+        actualizarTextos();
 
         Render.limpiarPantalla(0.07f, 0.08f, 0.09f);
         Render.batch.setProjectionMatrix(viewport.getCamera().combined);
@@ -106,7 +98,7 @@ public class PantallaConexion extends ScreenAdapter {
         Render.batch.end();
     }
 
-    private void actualizarTextos(Cliente cliente) {
+    private void actualizarTextos() {
         String mensaje = error;
         if (mensaje == null) mensaje = cliente == null ? "Buscando partida..." : cliente.getEstado();
         centrar(estado, mensaje, 360);

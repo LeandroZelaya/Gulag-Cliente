@@ -9,15 +9,19 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Texto;
+import com.zelaya.gulag.gestores.GestorAudio;
+import com.zelaya.gulag.red.Cliente;
 import com.zelaya.gulag.ui.VistaPartida;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
 public class PantallaPausa extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final GestorAudio audio;
+    private final Cliente cliente;
     private final VistaPartida vista;
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, new OrthographicCamera());
     private final Vector3 ratonPos = new Vector3();
@@ -29,9 +33,11 @@ public class PantallaPausa extends ScreenAdapter {
     private Texto opcionConfig;
     private Texto opcionMenu;
 
-    public PantallaPausa(Main main) {
-        this.main = main;
-        vista = main.getVistaPartida();
+    public PantallaPausa(Navegable navegacion, GestorAudio audio, Cliente cliente, VistaPartida vista) {
+        this.navegacion = navegacion;
+        this.audio = audio;
+        this.cliente = cliente;
+        this.vista = vista;
     }
 
     @Override
@@ -42,12 +48,12 @@ public class PantallaPausa extends ScreenAdapter {
             pixel.fill();
             capaOscura = new Texture(pixel);
             pixel.dispose();
-            tituloPausa = Texto.centrado(Recursos.FUENTEMENU, "PAUSA", 80, Color.RED, Config.ANCHO / 2, 520);
-            aviso = Texto.centrado(Recursos.FUENTEMENU, "La partida online sigue en curso", 26,
+            tituloPausa = Texto.centrado(Recursos.FUENTE_MENU, "PAUSA", 80, Color.RED, Config.ANCHO / 2, 520);
+            aviso = Texto.centrado(Recursos.FUENTE_MENU, "La partida online sigue en curso", 26,
                 Color.WHITE, Config.ANCHO / 2, 445);
-            opcionReanudar = Texto.centrado(Recursos.FUENTEMENU, "Reanudar", 45, Color.WHITE, Config.ANCHO / 2, 350);
-            opcionConfig = Texto.centrado(Recursos.FUENTEMENU, "Configuración", 45, Color.WHITE, Config.ANCHO / 2, 265);
-            opcionMenu = Texto.centrado(Recursos.FUENTEMENU, "Salir al menú", 45, Color.WHITE, Config.ANCHO / 2, 180);
+            opcionReanudar = Texto.centrado(Recursos.FUENTE_MENU, "Reanudar", 45, Color.WHITE, Config.ANCHO / 2, 350);
+            opcionConfig = Texto.centrado(Recursos.FUENTE_MENU, "Configuración", 45, Color.WHITE, Config.ANCHO / 2, 265);
+            opcionMenu = Texto.centrado(Recursos.FUENTE_MENU, "Salir al menú", 45, Color.WHITE, Config.ANCHO / 2, 180);
         }
     }
 
@@ -57,20 +63,20 @@ public class PantallaPausa extends ScreenAdapter {
         boolean clic = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)
             || (seleccionada(opcionReanudar) && clic)) {
-            main.volver();
+            navegacion.volver();
             return;
         }
         if (seleccionada(opcionConfig) && clic) {
-            main.getAudio().reproducirClic();
-            main.abrirTemporal(new PantallaConfig(main));
+            audio.reproducirClic();
+            navegacion.abrirConfiguracion();
             return;
         }
         if (seleccionada(opcionMenu) && clic) {
-            main.volverAlMenu();
+            navegacion.volverAlMenu();
             return;
         }
 
-        vista.dibujar(main.getCliente().getEstadoPartida());
+        vista.dibujar(cliente.getEstadoPartida());
         viewport.apply();
         Render.batch.setProjectionMatrix(viewport.getCamera().combined);
         Render.batch.begin();

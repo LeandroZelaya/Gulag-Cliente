@@ -22,7 +22,7 @@ public class GestorConfiguracion {
     }
 
     public boolean aplicarModo(boolean pantallaCompleta) {
-        // La pantalla completa usa el modo actual del monitor. La resolución de ventana se guarda aparte.
+        // La pantalla completa usa la resolución del monitor y recuerda el tamaño de ventana.
         DisplayMode monitor = Gdx.graphics.getDisplayMode();
         boolean aplicado;
         if (pantallaCompleta) {
@@ -61,7 +61,7 @@ public class GestorConfiguracion {
             }
         }
 
-        // Recorre la lista en el sentido elegido y salta las resoluciones que no entran.
+        // Se saltean los tamaños de ventana que no entran en el monitor.
         for (int i = 0; i < RESOLUCIONES.length; i++) {
             indice += paso;
             if (indice < 0) indice = RESOLUCIONES.length - 1;
@@ -72,7 +72,6 @@ public class GestorConfiguracion {
             if (entraEnMonitor(ancho, alto, monitor)) {
                 if (!Gdx.graphics.setWindowedMode(ancho, alto)) return false;
 
-                // Guarda la última resolución de ventana solo si el cambio se pudo aplicar.
                 preferencias.putInteger("ancho", ancho);
                 preferencias.putInteger("alto", alto);
                 preferencias.flush();

@@ -4,37 +4,41 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.math.Vector3;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
+import com.zelaya.gulag.gestores.GestorAudio;
 import com.zelaya.gulag.gestores.GestorEntradas;
 import com.zelaya.gulag.red.Cliente;
 import com.zelaya.gulag.red.EntradaJugador;
 import com.zelaya.gulag.red.EstadoPartida;
 import com.zelaya.gulag.ui.VistaPartida;
 
+/** Envía los controles al servidor y muestra la partida. */
 public class PantallaJuego extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final GestorAudio audio;
     private final Cliente cliente;
     private final VistaPartida vista;
     private final GestorEntradas entradas = new GestorEntradas();
     private final Vector3 raton = new Vector3();
 
-    public PantallaJuego(Main main) {
-        this.main = main;
-        cliente = main.getCliente();
-        vista = main.getVistaPartida();
+    public PantallaJuego(Navegable navegacion, GestorAudio audio, Cliente cliente, VistaPartida vista) {
+        this.navegacion = navegacion;
+        this.audio = audio;
+        this.cliente = cliente;
+        this.vista = vista;
     }
 
     @Override
     public void show() {
         Gdx.input.setInputProcessor(entradas);
-        main.getAudio().reproducirJuego();
+        audio.reproducirJuego();
     }
 
     @Override
     public void render(float delta) {
         EstadoPartida estado = cliente.getEstadoPartida();
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            main.abrirTemporal(new PantallaPausa(main));
+            navegacion.abrirPausa();
             return;
         }
 
@@ -59,18 +63,19 @@ public class PantallaJuego extends ScreenAdapter {
     @Override
     public void pause() {
         entradas.limpiar();
+        // La pausa solo detiene los controles de este jugador.
         cliente.neutralizarEntrada();
     }
 
     @Override
     public void resume() {
-        main.getAudio().reproducirJuego();
+        audio.reproducirJuego();
     }
 
     @Override
     public void hide() {
         pause();
         Gdx.input.setInputProcessor(null);
-        main.getAudio().pausarMusica();
+        audio.pausarMusica();
     }
 }

@@ -1,8 +1,8 @@
 package com.zelaya.gulag.utiles;
 
 public class Recursos {
-    public static final String FONDOMENU = "fondos/fondo_menu.jpg";
-    public static final String FUENTEMENU = "fuentes/Gulag.otf";
+    public static final String FONDO_MENU = "fondos/fondo_menu.jpg";
+    public static final String FUENTE_MENU = "fuentes/Gulag.otf";
     public static final String PIERNAS = "sprites/piernas.png";
     public static final String TORSO = "sprites/torso.png";
     public static final String PIERNAS_2 = "sprites/piernas2.png";

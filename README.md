@@ -1,74 +1,57 @@
 # Gulag-Cliente
 
-## Integrante
+Gulag-Cliente es el juego de escritorio de Gulag. Dos jugadores se enfrentan en rondas de combate 2D por red local. Gana el primero que consigue tres victorias.
 
-- Leandro Zelaya
+**Autor:** Leandro Zelaya.
 
-## Descripción del Proyecto
+Servidor de la partida: [Gulag-Servidor](https://github.com/LeandroZelaya/Gulag-Servidor).
 
-Gulag es un videojuego de acción y combate 2D con perspectiva top-down inspirado en el estilo de juego de Hotline Miami. Dos jugadores disputan rondas en red. Gana quien suma tres victorias.
+## Requisitos y tecnologías
 
-## Tecnologías Utilizadas
+- JDK 21 para compilar y ejecutar. La entrega se probó con Eclipse Temurin 21.0.11.
+- Gradle 9.6.1 mediante el Wrapper incluido.
+- LibGDX 1.14.2, LWJGL 3.4.1, mapas de Tiled y comunicación UDP.
+- Para compilar, necesitás acceso a las dependencias de Gradle o una caché preparada. Para usar el JAR alcanza con Java 21.
 
-- Java 21 LTS
-- LibGDX 1.14.2
-- LWJGL3 (plataforma de escritorio)
-- Gradle
-- UDP para toda la comunicación en red
+## Abrir y ejecutar en Windows
 
-## Estado Actual
+En IntelliJ IDEA, elegí **File > Open** y abrí esta carpeta como proyecto Gradle en una ventana propia. Usá **JDK 21** como **Project SDK** y **Gradle JVM**, y seleccioná el Wrapper como distribución de Gradle.
 
-- **Movimiento y colisiones.** El cliente envía teclas y apuntado. Gulag-Servidor resuelve el movimiento por ejes, con los rectángulos de la capa `colisiones` de Tiled y las hitboxes de los personajes. El cliente dibuja las posiciones, la orientación y las animaciones recibidas.
-- **HUD y rondas.** El servidor calcula la vida, la resistencia, la recogida de botiquines y escudos, las victorias y el ganador. Después de cada ronda ambos jugadores deben confirmar con **Enter**. El servidor reinicia las vidas, las posiciones, la resistencia y los escudos, y conserva el marcador.
-- **Sala UDP.** **Jugar** busca un servidor automáticamente y abre el mapa cuando conecta el segundo jugador. Cada cliente controla el personaje de su ID.
+Desde PowerShell, en la raíz del proyecto:
 
-## Probar una partida en red
-
-1. Abrí Gulag-Servidor y pulsá **Iniciar servidor**.
-2. Abrí dos instancias de Gulag-Cliente en la misma computadora o en la misma red local. Elegí **Jugar** en ambas. Si vence la búsqueda, pulsá **Reintentar** o **Enter**.
-3. Al confirmarse los dos jugadores, las tres ventanas muestran el mapa. Cada cliente controla un personaje distinto según su ID. El servidor muestra la partida como observador.
-4. En el mapa, **Esc** abre la pausa de ese cliente. El servidor y el otro jugador siguen jugando. Para abandonar, elegí **Salir al menú**. En la sala, **Cancelar** o **Esc** cierra la conexión. Si un jugador se desconecta durante la partida, el otro vuelve al menú y el servidor queda disponible.
-5. Al terminar, **Revancha** vuelve a buscar una partida. Ambos jugadores pueden volver a conectarse al servidor que ya está abierto.
-
-La sala usa el puerto UDP `5000`. El cliente busca por broadcast y por localhost, confirma su ID con `PONG` y valida la revisión de `INICIO`. Durante la partida, reenvía las entradas cada 33 ms y aplica los estados del servidor según su número de secuencia. `PING` y `PONG` permiten detectar desconexiones.
-
-## Configuración
-
-Abrí **Configuración** desde el menú principal o desde la pausa. **Volver** regresa a la pantalla anterior. Si entraste desde la pausa, podés reanudar la misma partida.
-
-- **Pantalla.** En modo ventana, usá los botones anterior y siguiente para recorrer 800 × 600, 1280 × 720, 1366 × 768 y 1920 × 1080, según cuáles entren en el monitor. La pantalla completa usa el modo actual del monitor y oculta el selector. Al volver a ventana se recupera la última resolución elegida si entra. El espacio virtual sigue siendo de 1280 × 720.
-- **Audio.** Hacé clic en la barra y arrastrá el mouse para ajustar el volumen de 0% a 100%. La música cambia al instante y los nuevos efectos usan ese volumen. En 0% también se detienen los efectos que estén sonando.
-- **Controles.** Usá WASD para moverte, el mouse para apuntar, el clic izquierdo para atacar, Shift para correr, E para recoger botiquines y escudos y Escape para pausar.
-
-La resolución y el modo de pantalla se guardan al aplicarlos. El volumen cambia mientras movés el deslizador y se guarda al salir de Configuración. LibGDX recupera estos valores al iniciar el juego desde las preferencias locales `gulag-configuracion`.
-
-## Wiki del Proyecto
-
-La documentación completa puede consultarse en la Wiki del repositorio:
-
-https://github.com/LeandroZelaya/Gulag/wiki
-
-## Cómo compilar y ejecutar
-
-### Requisitos
-
-- JDK 21
-
-En IntelliJ, abrí la carpeta Gulag-Cliente como proyecto Gradle y seleccioná JDK 21 como JVM de Gradle. También podés ejecutar el wrapper desde esa carpeta.
-
-### Ejecutar en Windows
-
-```bash
-gradlew.bat lwjgl3:run
+```powershell
+.\gradlew.bat build
+.\gradlew.bat lwjgl3:run
+.\gradlew.bat lwjgl3:jar
+java -jar .\lwjgl3\build\libs\Gulag-1.0.0.jar
 ```
 
-### Ejecutar en Linux/macOS
+Si ya tenés las dependencias en caché, agregá `--offline` a los comandos de Gradle.
 
-```bash
-./gradlew lwjgl3:run
-```
-## Video de Demostración
+## Conectar dos jugadores
 
-Podés ver el funcionamiento del prototipo en el siguiente enlace:
+1. Abrí Gulag-Servidor y elegí **Iniciar servidor**.
+2. Abrí dos instancias de Gulag-Cliente, en una sola computadora o en equipos de la misma red local. Elegí **Jugar** en ambas.
+3. La partida empieza cuando se conectan los dos jugadores. Si vence la búsqueda, elegí **Reintentar**.
 
-- [Ver Video de Demostración (Drive)](https://drive.google.com/file/d/1n4fdg5RR-ZC4Kg_2TeZgSqFQRGVeo_h6/view?usp=sharing)
+El cliente busca el servidor automáticamente mediante UDP en el puerto **5000**. Si funciona en una sola PC y falla entre equipos, verificá que estén en la misma red y pedí al administrador que revise el firewall del servidor.
+
+## Controles del cliente
+
+- **WASD** para moverse, **mouse** para apuntar y **clic izquierdo** para atacar.
+- **Shift** para correr y **E** para recoger un botiquín o un escudo.
+- **Esc** para pausar localmente. **Enter** para confirmar la siguiente ronda.
+- Al final de la partida, **Revancha** vuelve a buscar una sala.
+
+## Arquitectura y paquetes
+
+El cliente lee los controles y los envía por UDP. El servidor calcula el movimiento, el combate y el resultado, y devuelve el estado. El cliente dibuja la partida con los datos más recientes que recibe.
+
+El módulo `core` contiene las pantallas y la lógica del proyecto. `Main` cambia las pantallas a través de `Navegable`. El módulo `lwjgl3` abre la ventana con `Lwjgl3Launcher`. La carpeta `assets` contiene los recursos.
+
+- `red`: `Cliente` busca la sala e intercambia mensajes. `EntradaJugador` y `EstadoPartida` reúnen los datos de cada envío.
+- `pantallas`: menú, conexión, partida, pausa, configuración y resultados.
+- `ui`: `VistaPartida` dibuja el mapa y los personajes, y `HUD` muestra los indicadores.
+- `gestores`: controles, audio y preferencias de pantalla.
+- `entidades`: `Jugador` dibuja el personaje y sus animaciones.
+- `elementos`: mapa de Tiled, imágenes y textos. `utiles`: tamaños, recursos y ayuda para dibujar.

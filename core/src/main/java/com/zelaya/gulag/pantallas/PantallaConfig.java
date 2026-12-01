@@ -12,16 +12,18 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
-import com.zelaya.gulag.Main;
+import com.zelaya.gulag.Navegable;
 import com.zelaya.gulag.elementos.Imagen;
 import com.zelaya.gulag.elementos.Texto;
+import com.zelaya.gulag.gestores.GestorAudio;
 import com.zelaya.gulag.gestores.GestorConfiguracion;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
 public class PantallaConfig extends ScreenAdapter {
-    private final Main main;
+    private final Navegable navegacion;
+    private final GestorAudio audio;
     private final GestorConfiguracion configuracion;
     private final OrthographicCamera camara = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, camara);
@@ -36,14 +38,15 @@ public class PantallaConfig extends ScreenAdapter {
     private boolean arrastrandoVolumen;
     private boolean cambiandoPantalla;
 
-    public PantallaConfig(Main main) {
-        this.main = main;
-        configuracion = main.getConfiguracion();
+    public PantallaConfig(Navegable navegacion, GestorAudio audio, GestorConfiguracion configuracion) {
+        this.navegacion = navegacion;
+        this.audio = audio;
+        this.configuracion = configuracion;
     }
 
     @Override
     public void show() {
-        fondo = new Imagen(Recursos.FONDOMENU);
+        fondo = new Imagen(Recursos.FONDO_MENU);
         fondo.setSize(Config.ANCHO, Config.ALTO);
         fondo.setTransparencia(0.12f);
         formas = new ShapeRenderer();
@@ -51,7 +54,7 @@ public class PantallaConfig extends ScreenAdapter {
         fuente.getData().setScale(1.5f);
         fuente.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
 
-        titulo = Texto.centrado(Recursos.FUENTEMENU, "CONFIGURACIÓN", 52, Color.RED, Config.ANCHO / 2, 625);
+        titulo = Texto.centrado(Recursos.FUENTE_MENU, "CONFIGURACIÓN", 52, Color.RED, Config.ANCHO / 2, 625);
         etiquetaResolucion = texto("Resolución", 130, 473);
         anterior = texto("<", 410, 473);
         resolucion = texto("", 455, 473);
@@ -84,7 +87,7 @@ public class PantallaConfig extends ScreenAdapter {
     @Override
     public void render(float delta) {
         viewport.unproject(raton.set(Gdx.input.getX(), Gdx.input.getY(), 0));
-        // Cambiar el modo puede provocar otro render antes de que termine el clic.
+        // LibGDX puede volver a dibujar antes de terminar de cambiar el modo de pantalla.
         if (!cambiandoPantalla && procesarClics()) return;
 
         Render.limpiarPantalla(0.1f, 0.1f, 0.15f);
@@ -111,7 +114,7 @@ public class PantallaConfig extends ScreenAdapter {
     private boolean procesarClics() {
         boolean clic = Gdx.input.isButtonJustPressed(Input.Buttons.LEFT);
         if (seleccionada(volver) && clic) {
-            main.volver();
+            navegacion.volver();
             return true;
         }
 
@@ -143,7 +146,7 @@ public class PantallaConfig extends ScreenAdapter {
         cambiandoPantalla = false;
         mensaje.setTexto(aplicado ? "" : "No se pudo cambiar la pantalla");
         actualizarModo();
-        main.getAudio().reproducirClic();
+        audio.reproducirClic();
     }
 
     private void actualizarModo() {
@@ -152,13 +155,12 @@ public class PantallaConfig extends ScreenAdapter {
     }
 
     private void actualizarVolumen() {
-        // La distancia horizontal desde el borde izquierdo equivale al porcentaje de la barra.
         float posicion = (raton.x - barraVolumen.x) / barraVolumen.width;
         int volumen = MathUtils.clamp(Math.round(posicion * 100), 0, 100);
         if (volumen == configuracion.getVolumenGeneral()) return;
 
         configuracion.setVolumenGeneral(volumen);
-        main.getAudio().aplicarVolumen();
+        audio.aplicarVolumen();
         porcentaje.setTexto(volumen + "%");
     }
 

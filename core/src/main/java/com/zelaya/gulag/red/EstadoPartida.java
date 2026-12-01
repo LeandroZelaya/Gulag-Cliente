@@ -1,5 +1,6 @@
 package com.zelaya.gulag.red;
 
+/** Guarda el estado actual de la partida. */
 public final class EstadoPartida {
     public static final int SIN_BONIFICACION = 0;
     public static final int BOTIQUIN = 1;
@@ -10,7 +11,13 @@ public final class EstadoPartida {
     public static final int EN_CURSO = 0;
     public static final int EMPATE = 3;
 
-    // Esquina inferior izquierda de cada objeto, en coordenadas de LibGDX.
+    // Estos valores deben coincidir en el cliente y el servidor.
+    public static final int VICTORIAS_PARA_GANAR = 3;
+    public static final int DURACION_RONDA_SEGUNDOS = 60;
+    public static final int VIDA_MAXIMA = 100;
+    public static final float RESISTENCIA_MAXIMA = 100f;
+
+    // Posición de la esquina inferior izquierda de cada bonificación.
     private static final int[] CELDAS_X = {88, 520, 88, 520};
     private static final int[] CELDAS_Y = {272, 272, 72, 72};
     public final long revision;
@@ -56,15 +63,7 @@ public final class EstadoPartida {
     }
 
     public boolean termino() {
-        return victorias1 >= 3 || victorias2 >= 3;
-    }
-
-    String mensaje() {
-        String mensaje = ProtocoloRed.ESTADO + ";" + revision + ";" + secuencia + ";" + ronda + ";" + resultadoRonda
-            + ";" + victorias1 + ";" + victorias2
-            + ";" + jugador1.mensaje() + ";" + jugador2.mensaje() + ";" + segundosRestantes;
-        for (int tipo : bonificaciones) mensaje += ";" + tipo;
-        return mensaje;
+        return victorias1 >= VICTORIAS_PARA_GANAR || victorias2 >= VICTORIAS_PARA_GANAR;
     }
 
     static EstadoPartida leer(String mensaje) {
@@ -74,7 +73,7 @@ public final class EstadoPartida {
             int resultadoRonda = Integer.parseInt(campos[4]);
             if (resultadoRonda < EN_CURSO || resultadoRonda > EMPATE) return null;
             int segundos = Integer.parseInt(campos[23]);
-            if (segundos < 0 || segundos > 60) return null;
+            if (segundos < 0 || segundos > DURACION_RONDA_SEGUNDOS) return null;
             int[] bonificaciones = new int[CANTIDAD_CELDAS];
             for (int celda = 0; celda < bonificaciones.length; celda++) {
                 int tipo = Integer.parseInt(campos[24 + celda]);
@@ -100,7 +99,7 @@ public final class EstadoPartida {
         public final float resistencia;
         public final int cargasEscudo;
 
-        // Un tiempo negativo indica que la animación está inactiva.
+        // Si el tiempo es negativo, la animación está apagada.
         public Personaje(float x, float y, float angulo, float animacionPiernas,
                          float animacionAtaque, int vida, float resistencia, int cargasEscudo) {
             this.x = x;
@@ -113,15 +112,10 @@ public final class EstadoPartida {
             this.cargasEscudo = cargasEscudo;
         }
 
-        private String mensaje() {
-            return x + ";" + y + ";" + angulo + ";" + animacionPiernas + ";" + animacionAtaque
-                + ";" + vida + ";" + resistencia + ";" + cargasEscudo;
-        }
-
         private static Personaje leer(String[] campos, int desde) {
             float resistencia = numero(campos[desde + 6]);
             int cargasEscudo = Integer.parseInt(campos[desde + 7]);
-            if (resistencia < 0f || resistencia > 100f || cargasEscudo < 0 || cargasEscudo > MAX_CARGAS_ESCUDO) {
+            if (resistencia < 0f || resistencia > RESISTENCIA_MAXIMA || cargasEscudo < 0 || cargasEscudo > MAX_CARGAS_ESCUDO) {
                 throw new IllegalArgumentException();
             }
             return new Personaje(numero(campos[desde]), numero(campos[desde + 1]), numero(campos[desde + 2]),

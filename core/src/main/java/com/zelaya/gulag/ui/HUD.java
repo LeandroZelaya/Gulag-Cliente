@@ -11,6 +11,7 @@ import com.zelaya.gulag.red.EstadoPartida;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Render;
 
+/** Muestra la vida, la resistencia, el tiempo y el marcador. */
 public class HUD {
     private static final Color VERDE_MILITAR = Color.valueOf("788752");
     private static final Color ROJO_OSCURO = Color.valueOf("9A3D40");
@@ -79,6 +80,7 @@ public class HUD {
     public void dibujar(EstadoPartida estado) {
         actualizarMarcador(estado.ronda, estado.victorias1, estado.victorias2);
         actualizarTiempo(estado.segundosRestantes);
+        // El marcador usa otra cámara para quedar fijo en la pantalla.
         viewport.apply();
         formas.setProjectionMatrix(camara.combined);
         formas.begin(ShapeRenderer.ShapeType.Filled);
@@ -86,11 +88,11 @@ public class HUD {
         formas.rect(MARGEN - 12, 628, ANCHO_BARRA + 24, 80);
         formas.rect(X_BARRA_RIVAL - 12, 628, ANCHO_BARRA + 24, 80);
         formas.rect(Config.ANCHO / 2f - 96, 628, 192, 80);
-        dibujarBarra(MARGEN, 652, 18, estado.jugador1.vida, VERDE_MILITAR, false);
-        dibujarBarra(X_BARRA_RIVAL, 652, 18, estado.jugador2.vida, ROJO_OSCURO, true);
-        dibujarBarra(MARGEN, 645, 6, estado.jugador1.resistencia, Color.YELLOW, false);
-        dibujarBarra(X_BARRA_RIVAL, 645, 6, estado.jugador2.resistencia, Color.YELLOW, true);
-        for (int i = 0; i < 3; i++) {
+        dibujarBarra(MARGEN, 652, 18, estado.jugador1.vida, EstadoPartida.VIDA_MAXIMA, VERDE_MILITAR, false);
+        dibujarBarra(X_BARRA_RIVAL, 652, 18, estado.jugador2.vida, EstadoPartida.VIDA_MAXIMA, ROJO_OSCURO, true);
+        dibujarBarra(MARGEN, 645, 6, estado.jugador1.resistencia, EstadoPartida.RESISTENCIA_MAXIMA, Color.YELLOW, false);
+        dibujarBarra(X_BARRA_RIVAL, 645, 6, estado.jugador2.resistencia, EstadoPartida.RESISTENCIA_MAXIMA, Color.YELLOW, true);
+        for (int i = 0; i < EstadoPartida.VICTORIAS_PARA_GANAR; i++) {
             dibujarVictoria(MARGEN + i * 28, i < victoriasJugador1, VERDE_MILITAR);
             dibujarVictoria(Config.ANCHO - MARGEN - 22 - i * 28, i < victoriasJugador2, ROJO_OSCURO);
         }
@@ -114,9 +116,9 @@ public class HUD {
         Render.batch.end();
     }
 
-    private void dibujarBarra(float x, float y, float alto, float valor, Color color, boolean desdeDerecha) {
+    private void dibujarBarra(float x, float y, float alto, float valor, float maximo, Color color, boolean desdeDerecha) {
         float anchoInterior = ANCHO_BARRA - 4;
-        float relleno = anchoInterior * MathUtils.clamp(valor, 0, 100) / 100f;
+        float relleno = anchoInterior * MathUtils.clamp(valor, 0, maximo) / maximo;
         formas.setColor(BORDE);
         formas.rect(x, y, ANCHO_BARRA, alto);
         formas.setColor(FONDO);

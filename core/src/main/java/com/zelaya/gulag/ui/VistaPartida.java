@@ -1,27 +1,25 @@
 package com.zelaya.gulag.ui;
 
-import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.zelaya.gulag.elementos.Mapa;
-import com.zelaya.gulag.elementos.Obstaculos;
 import com.zelaya.gulag.entidades.Jugador;
 import com.zelaya.gulag.red.EstadoPartida;
 import com.zelaya.gulag.utiles.Config;
 import com.zelaya.gulag.utiles.Recursos;
 import com.zelaya.gulag.utiles.Render;
 
+/** Dibuja el mapa, los personajes y el marcador con el estado recibido. */
 public class VistaPartida {
     private final OrthographicCamera camara = new OrthographicCamera();
     private final FitViewport viewport = new FitViewport(Config.ANCHO, Config.ALTO, camara);
     private final Mapa mapa = new Mapa(Recursos.MAPA);
-    private final Jugador jugador1 = new Jugador(mapa.getObstaculos(), 0f, 0f,
-        Recursos.PIERNAS, Recursos.TORSO, Recursos.ATAQUE_PUNO);
-    private final Jugador jugador2 = new Jugador(mapa.getObstaculos(), 0f, 0f,
-        Recursos.PIERNAS_2, Recursos.TORSO_2, Recursos.ATAQUE_PUNO_2);
+    private final Jugador jugador1 = new Jugador(Recursos.PIERNAS, Recursos.TORSO, Recursos.ATAQUE_PUNO);
+    private final Jugador jugador2 = new Jugador(Recursos.PIERNAS_2, Recursos.TORSO_2, Recursos.ATAQUE_PUNO_2);
     private final HUD hud = new HUD(1, 0, 0);
 
     private final Texture[] iconosBonificaciones = new Texture[EstadoPartida.ESCUDO + 1];
@@ -83,14 +81,12 @@ public class VistaPartida {
     }
 
     public void convertirRaton(Vector3 raton) {
+        // El servidor recibe el punto del mapa al que apunta el mouse.
         viewport.unproject(raton);
     }
 
-    public Obstaculos getObstaculos() {
-        return mapa.getObstaculos();
-    }
-
     public void resize(int ancho, int alto) {
+        // Al cambiar el tamaño de la ventana, la cámara sigue centrada en el mismo punto.
         viewport.update(ancho, alto, false);
         hud.resize(ancho, alto);
     }
